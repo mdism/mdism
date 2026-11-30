@@ -106,6 +106,9 @@
     { label: 'Contact', hint: 'Email & profiles', go: base + '#contact' },
     { label: 'Free tools', hint: 'Browser tools', go: base + 'tools/' },
     { label: 'Blog', hint: 'Notes on AI agents & RAG', go: base + 'blog/' },
+    { label: 'Roadmaps', hint: 'Learning roadmaps & playbooks', go: base + 'guides/' },
+    { label: 'AI Solutions Architect roadmap', hint: 'Playbook, quizzes, mock interview', go: base + 'guides/ai-solutions-architect/' },
+    { label: 'AI Governance & Audit playbook', hint: '90-day plan, quizzes, mock interview', go: base + 'guides/ai-governance-audit/' },
     { label: 'GitHub', hint: 'github.com/mdism', go: 'https://github.com/mdism', ext: true },
     { label: 'LinkedIn', hint: 'linkedin.com/in/iamismail', go: 'https://www.linkedin.com/in/iamismail', ext: true },
     { label: 'Copy email', hint: 'hello@shaikhismail.com', run: copyEmail },
@@ -225,6 +228,77 @@
       setOpen(false);
       if (menu) { menu.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); }
     }));
+  }
+
+  /* ============ ROADMAPS MENU (data in roadmaps-data.js) ============ */
+  const RCATS = window.ROADMAP_CATEGORIES || [];
+  const RMAPS = (window.ROADMAPS || []).filter(r => r.listed !== false);
+  const roadmapsNav = $('#roadmapsNav');
+  if (roadmapsNav && RMAPS.length) {
+    const link = $('a', roadmapsNav);
+    const landing = link.getAttribute('href');
+    const current = link.hasAttribute('aria-current');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'drop-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'roadmapsDrop');
+    if (current) btn.setAttribute('aria-current', 'page');
+    btn.innerHTML = 'Roadmaps <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const panel = document.createElement('div');
+    panel.className = 'drop';
+    panel.id = 'roadmapsDrop';
+    panel.hidden = true;
+    const inCat = id => RMAPS.filter(r => (r.categories || [])[0] === id);
+    panel.innerHTML = RCATS.filter(c => inCat(c.id).length).map(c =>
+      `<div class="drop-group"><a class="drop-h" href="${landing}#cat-${encodeURIComponent(c.id)}">${esc(c.name)}</a>` +
+      inCat(c.id).map(r => r.status === 'live'
+        ? `<a class="drop-item" href="${esc(base + r.path)}"><b>${esc(r.short || r.name)}</b><small>${esc(r.level || '')}</small></a>`
+        : `<span class="drop-item soon"><b>${esc(r.short || r.name)}</b><small>Coming soon</small></span>`).join('') +
+      '</div>').join('') +
+      `<a class="drop-all" href="${landing}">All roadmaps →</a>`;
+    roadmapsNav.replaceChildren(btn, panel);
+    const setOpen = open => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', e => { e.stopPropagation(); setOpen(panel.hidden); });
+    document.addEventListener('click', e => { if (!roadmapsNav.contains(e.target)) setOpen(false); });
+    roadmapsNav.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+    roadmapsNav.addEventListener('focusout', e => { if (!roadmapsNav.contains(e.relatedTarget)) setOpen(false); });
+    panel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      setOpen(false);
+      if (menu) { menu.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); }
+    }));
+  }
+
+  /* ============ ROADMAPS LANDING (guides page) ============ */
+  const rlist = $('#roadmapList');
+  if (rlist) {
+    const progressOf = r => {
+      if (!r.storeKey || !r.topics) return null;
+      try {
+        const done = JSON.parse(localStorage.getItem(r.storeKey + ':done') || '{}');
+        const n = Object.values(done).filter(Boolean).length;
+        return n ? Math.min(100, Math.round(n / r.topics * 100)) : null;
+      } catch (e) { return null; }
+    };
+    const card = r => {
+      const live = r.status === 'live';
+      const p = live ? progressOf(r) : null;
+      const meta = [r.level, r.topics ? r.topics + ' topics' : '', r.hours].filter(Boolean).map(m => `<span class="tag">${esc(m)}</span>`).join('');
+      return `<div class="tool rm ${live ? 'live' : 'soon'}">
+        <h3>${live ? `<a class="go" href="${esc(base + r.path)}">${esc(r.name)}</a>` : esc(r.name)}</h3>
+        <p>${esc(r.desc || '')}</p>
+        <div class="tags">${meta}</div>
+        ${p !== null ? `<div class="rm-prog" aria-label="Your progress ${p}%"><span style="width:${p}%"></span></div><small class="muted">Your progress: ${p}% (saved in this browser only)</small>` : ''}
+        <div class="meta"><span class="badge ${live ? 'live' : 'soon'}">${live ? 'Live' : 'Coming soon'}</span></div>
+      </div>`;
+    };
+    rlist.innerHTML = RCATS.map(c => {
+      const items = RMAPS.filter(r => (r.categories || []).includes(c.id));
+      if (!items.length) return '';
+      return `<section class="tools-sec rm-cat" id="cat-${esc(c.id)}"><div class="wrap">
+        <div class="tools-head"><h2>${esc(c.name)}</h2><p class="muted">${esc(c.desc || '')}</p></div>
+        <div class="tools-grid">${items.map(card).join('')}</div></div></section>`;
+    }).join('');
   }
 
   /* ============ INDUSTRY TOOLS (tools page) ============ */
