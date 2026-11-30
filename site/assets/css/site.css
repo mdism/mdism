@@ -506,3 +506,11 @@ footer.site .ver:hover { color: var(--green); border-bottom-color: var(--green);
 .follow { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .follow span { font-size: 13px; color: var(--ink-soft); }
 @media (max-width: 560px) { .drafts li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ============ ROADMAPS (menu + landing) ============ */
+.nav ul .drop .drop-item.soon { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 10px; color: var(--ink-soft); font-size: 13px; }
+.drop-item.soon small { color: var(--ink-soft); }
+.rm .tag { font-size: 12px; padding: 3px 9px; background: var(--bg); }
+.rm-prog { height: 6px; border-radius: 99px; background: var(--bg-alt); overflow: hidden; }
+.rm-prog span { display: block; height: 100%; background: var(--green); }
+.rm-cat .tools-head p { margin: 0; font-size: 13px; max-width: 60ch; }
