@@ -27,7 +27,7 @@ window.ROADMAPS = [
     desc: "LLMs, RAG, fine-tuning, agents, AI architecture, security and cost, plus AWS, Azure, Docker, Kubernetes and CI/CD. Quizzes and a mock interview.",
     categories: ["ai", "career"],
     level: "Starter → Enterprise",
-    topics: 21,
+    topics: 20,
     hours: "80–100 h",
     path: "guides/ai-solutions-architect/",
     storeKey: "pb:ai-solutions-architect",

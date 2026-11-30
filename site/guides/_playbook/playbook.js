@@ -40,6 +40,7 @@
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M8 14h8v7H8z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>',
   };
 
@@ -74,6 +75,8 @@
   function quiz(items, opts) {
     opts = opts || {};
     const qid = 'qz' + (++quizSeq);
+    // shuffle answer order each time so the right answer is not always in the same place
+    items = items.map(q => { const order = shuffle(q.options.map((_, j) => j)); return Object.assign({}, q, { options: order.map(j => q.options[j]), answer: order.indexOf(q.answer) }); });
     return `<form class="quiz" id="${qid}" novalidate>
       ${items.map((q, i) => `<fieldset class="qq" data-answer="${q.answer}">
         <legend><span class="qn">${i + 1}.</span> ${esc(q.q)}${opts.showTopic && q._topic ? ` <span class="qtopic">${esc(T[q._topic].title)}</span>` : ''}</legend>
@@ -125,7 +128,7 @@
   function iq(q, i, topicId) {
     return `<details class="iq">
       <summary><span class="iq-q"><span class="qn">Q${i + 1}.</span> ${esc(q.q)}</span>
-        <span class="iq-meta">${q.level ? `<span class="lvl lvl-${esc(q.level)}">${esc(q.level)}</span>` : ''}${topicId ? `<span class="qtopic">${esc(T[topicId].title)}</span>` : ''}<span class="show">Show answer</span></span></summary>
+        <span class="iq-meta">${q.level ? `<span class="lvl lvl-${esc(q.level)}">${esc(q.level)}</span>` : ''}${topicId ? `<span class="qtopic">${esc(T[topicId].title)}</span>` : ''}<span class="show"><span class="s1">Show answer</span><span class="s2">Hide answer</span></span></span></summary>
       ${answerBody(q)}
     </details>`;
   }
@@ -147,7 +150,7 @@
       <label class="sb-search"><span class="sr">Search topics</span><input type="search" id="pbSearch" placeholder="Search topics…" autocomplete="off"></label>
       <div id="pbSearchRes" class="sb-res" hidden></div>
       <nav class="sb-nav" aria-label="Playbook">
-        ${link('', 'Overview', 'home')}${link('plan', 'Study plan', 'plan')}${link('quiz', 'Knowledge check', 'quiz')}${link('mock', 'Mock interview', 'mock')}${link('glossary', 'Glossary', 'glossary')}${link('cheats', 'Cheat sheets', 'cheats')}
+        ${link('', 'Overview', 'home')}${link('plan', 'Study plan', 'plan')}${link('quiz', 'Knowledge check', 'quiz')}${link('mock', 'Mock interview', 'mock')}${link('cards', 'Flashcards', 'cards')}${link('glossary', 'Glossary', 'glossary')}${link('cheats', 'Cheat sheets', 'cheats')}${R.certs ? link('certs', 'Certifications', 'certs') : ''}${R.cases ? link('cases', 'Real project case studies', 'cases') : ''}
         ${modules.map((m, mi) => `<div class="sb-mod"><div class="sb-mod-h">${mi + 1}. ${esc(m.title)}</div>
           ${m.topics.map(id => `<a href="#/t/${id}" class="sb-topic${active === id ? ' on' : ''}${done[id] ? ' done' : ''}"${active === id ? ' aria-current="page"' : ''}><span class="tick" aria-hidden="true"></span>${esc(T[id].title)}</a>`).join('')}</div>`).join('')}
       </nav>`;
@@ -189,7 +192,10 @@
             <b>${esc(t.title)}</b><p>${esc(t.summary || '')}</p>
             <span class="tmeta">${t.time ? `<span>${esc(t.time)}</span>` : ''}<span>${(t.quiz || []).length} quiz · ${(t.interview || []).length} interview</span>${done[id] ? '<span class="donepill">Done</span>' : ''}</span></a>`; }).join('')}</div></section>`).join('')}
         <section class="pb-sec"><h2>Your progress</h2><p class="muted small">Ticks are stored only in this browser (localStorage). Quiz and mock interview scores are never stored.</p>
-          <button type="button" class="btn btn-quiet" id="pbReset"${doneCount() ? '' : ' disabled'}>Clear my ticks</button></section>`;
+          <div class="row"><button type="button" class="btn btn-quiet" id="pbExport"${doneCount() ? '' : ' disabled'}>Export progress (file)</button>
+          <label class="btn btn-quiet">Import progress<input type="file" id="pbImport" accept="application/json,.json" hidden></label>
+          <button type="button" class="btn btn-quiet" id="pbReset"${doneCount() ? '' : ' disabled'}>Clear my ticks</button></div>
+          <p class="muted small">Export saves a small file with your ticks so you can move them to another browser or device. Nothing is uploaded.</p></section>`;
     },
     t(id, sub) {
       const t = T[id];
@@ -203,7 +209,7 @@
           <h1>${esc(t.title)}</h1>
           ${t.summary ? `<p class="lead">${esc(t.summary)}</p>` : ''}
           <div class="row"><label class="donebox"><input type="checkbox" data-done="${id}"${done[id] ? ' checked' : ''}> Mark this topic done</label>
-          <button type="button" class="btn btn-quiet" data-print>${I.print} Print / PDF</button></div>
+          <button type="button" class="btn btn-quiet" data-print>${I.print} Print / PDF</button>${R.tutorPrompt ? `<button type="button" class="btn btn-quiet" data-tutor="${id}">${I.copy} Copy AI tutor prompt</button>` : ''}</div>
           <nav class="toc" aria-label="On this page">${toc}</nav>
         </header>
         ${has(t, 'why') ? sec('why', 'Why it matters for the role', `<div class="prose">${t.why}</div>`, 'callout') : ''}
@@ -222,6 +228,7 @@
         ${has(t, 'cheatsheet') ? sec('cheatsheet', 'Cheat sheet', cheat(t)) : ''}
         ${has(t, 'quiz') ? sec('quiz', 'Knowledge check', `<p class="muted small">${t.quiz.length} questions. Pick an answer for each, then check. Your score shows here and is not saved.</p>${quiz(t.quiz)}`) : ''}
         ${has(t, 'interview') ? sec('interview', 'Interview questions', `<div class="row iq-tools"><p class="muted small grow">Answer out loud first, then open the answer. Each one shows the main points and what the interviewer expects.</p><button type="button" class="btn btn-quiet" data-allans>Show all answers</button></div>${t.interview.map((q, k) => iq(q, k)).join('')}`) : ''}
+        ${casesFor(id)}
         ${has(t, 'refs') ? sec('refs', 'References and further study', `<ul class="refs">${t.refs.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)} ${I.ext}</a>${r.type ? ` <span class="rtype">${esc(r.type)}</span>` : ''}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</li>`).join('')}</ul>`) : ''}
         <nav class="pager">${prev ? `<a class="btn btn-quiet" href="#/t/${prev}">← ${esc(T[prev].title)}</a>` : '<span></span>'}${next ? `<a class="btn btn-primary" href="#/t/${next}">${esc(T[next].title)} →</a>` : '<a class="btn btn-primary" href="#/mock">Mock interview →</a>'}</nav>`;
     },
@@ -246,6 +253,7 @@
         <div id="mockOut">${picker('mk')}
         <div class="row"><label class="sel">Questions <select id="mkN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
           <label class="sel">Level <select id="mkL"><option value="">Any</option><option value="starter">Starter</option><option value="mid">Mid</option><option value="senior">Senior</option></select></label>
+          <label class="sel">Timer <select id="mkT"><option value="0">Off</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option></select></label>
           <button type="button" class="btn btn-primary" id="mkGo">Start mock interview</button></div></div>`;
     },
     glossary() {
@@ -260,11 +268,69 @@
         <dl class="concepts gloss" id="glList">${all.map((c, k) => `<div data-q="${esc((c.term + ' ' + c.def).toLowerCase())}"${k === 0 || all[k - 1].term[0].toUpperCase() !== c.term[0].toUpperCase() ? ` id="s-${c.term[0].toUpperCase()}"` : ''}><dt>${esc(c.term)}</dt><dd>${esc(c.def)}${c._t ? ` <a class="qtopic" href="#/t/${c._t}">${esc(T[c._t].title)}</a>` : ''}</dd></div>`).join('')}</dl>`;
     },
     cheats() {
-      return `<header class="pb-hero"><div class="kicker">Cheat sheets</div><h1>All cheat sheets</h1><p class="lead">Every topic's cheat sheet on one page. Print it for last-minute revision.</p>
-          <div class="row"><button type="button" class="btn btn-quiet" data-print>${I.print} Print / PDF</button></div></header>
+      return `<header class="pb-hero"><div class="kicker">Cheat sheets</div><h1>All cheat sheets</h1><p class="lead">Every topic's cheat sheet on one page. Print it or save it as a compact PDF for last-minute revision.</p>
+          <div class="row"><button type="button" class="btn btn-primary" data-print>${I.print} Save cheat sheet as PDF</button></div></header>
         ${order.filter(id => has(T[id], 'cheatsheet')).map(id => `<section class="pb-sec"><h2><a href="#/t/${id}">${esc(T[id].title)}</a></h2>${cheat(T[id])}</section>`).join('')}`;
     },
   };
+  views.cards = function () {
+    return `<header class="pb-hero"><div class="kicker">Flashcards</div><h1>Flashcards</h1>
+        <p class="lead">Quick revision from the interview questions and key concepts. Read the front, answer in your head, flip, and mark it. Use it daily for 10 minutes. Nothing is saved.</p></header>
+      <div id="fcOut">${picker('fc')}
+      <div class="row"><label class="sel">Cards <select id="fcK"><option value="mix" selected>Questions + concepts</option><option value="q">Interview questions</option><option value="c">Concepts only</option></select></label>
+        <button type="button" class="btn btn-primary" id="fcGo">Start flashcards</button></div></div>`;
+  };
+  views.certs = function () {
+    return `<header class="pb-hero"><div class="kicker">Certifications</div><h1>${esc(R.certs.title || 'Certification map')}</h1>${R.certs.intro ? `<div class="prose lead">${R.certs.intro}</div>` : ''}</header>
+      <div class="tcards">${R.certs.items.map(c => `<div class="tcard cert"><b>${esc(c.name)}</b><span class="tmeta"><span>${esc(c.vendor)}</span><span>${esc(c.level)}</span></span>
+        <p>${esc(c.why)}</p><span class="tmeta">${(c.topics || []).filter(id => T[id]).map(id => `<a class="qtopic" href="#/t/${id}">${esc(T[id].title)}</a>`).join('')}</span>
+        <a href="${esc(c.url)}" target="_blank" rel="noopener" class="small">Official exam page ${I.ext}</a></div>`).join('')}</div>
+      ${R.certs.after ? sec('certafter', 'How to pick', `<div class="prose">${R.certs.after}</div>`) : ''}`;
+  };
+  views.cases = function () {
+    return `<header class="pb-hero"><div class="kicker">Real projects</div><h1>${esc(R.cases.title || 'Case studies')}</h1>${R.cases.intro ? `<div class="prose lead">${R.cases.intro}</div>` : ''}</header>
+      ${R.cases.items.map(c => caseCard(c)).join('')}`;
+  };
+  function caseCard(c) {
+    return `<section class="pb-sec case" id="s-${esc(c.id)}"><h2>${esc(c.title)}</h2>
+      <div class="cheat case-grid">${[['Problem', c.problem], ['Solution', c.solution], ['Result', c.result]].filter(r => r[1]).map(r => `<div><b>${r[0]}</b><span>${esc(r[1])}</span></div>`).join('')}</div>
+      ${c.decisions ? `<h3 class="case-h">Key design decisions</h3><ul>${c.decisions.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+      ${c.talk ? `<p class="small muted"><b>Use it in interviews for:</b> ${esc(c.talk)}</p>` : ''}
+      <div class="tmeta">${(c.topics || []).filter(id => T[id]).map(id => `<a class="qtopic" href="#/t/${id}">${esc(T[id].title)}</a>`).join('')}</div></section>`;
+  }
+  function casesFor(id) {
+    const list = R.cases ? R.cases.items.filter(c => (c.topics || []).includes(id)) : [];
+    if (!list.length) return '';
+    return sec('cases', 'From real projects', list.map(c => `<p><a href="#/cases/${esc(c.id)}"><b>${esc(c.title)}</b></a>: ${esc(c.result || c.problem)}</p>`).join(''));
+  }
+  /* flashcards (memory only) */
+  let FC = null;
+  function fcStart() {
+    const ids = picked('fc'), kind = $('#fcK').value; let pool = [];
+    ids.forEach(id => {
+      if (kind !== 'c') (T[id].interview || []).forEach(q => pool.push({ id, front: q.q, back: q.points ? '<ul>' + q.points.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>' : q.answer }));
+      if (kind !== 'q') (T[id].concepts || []).forEach(c => pool.push({ id, front: 'What is: ' + c.term + '?', back: `<p>${esc(c.def)}</p>` }));
+    });
+    if (!pool.length) { $('#fcOut').insertAdjacentHTML('beforeend', '<p class="warnmsg">Pick at least one topic.</p>'); return; }
+    FC = { list: shuffle(pool), i: 0, know: 0, again: [] }; fcRender();
+  }
+  function fcRender() {
+    const out = $('#fcOut');
+    if (FC.i >= FC.list.length) {
+      out.innerHTML = `<div class="score big">${scoreCard(FC.know, FC.list.length, 'Flashcards')}</div>
+        ${FC.again.length ? `<div class="row"><button type="button" class="btn btn-primary" id="fcAgain">Repeat the ${FC.again.length} I missed</button></div>` : ''}
+        <div class="row" style="margin-top:10px"><a class="btn btn-quiet" href="#/cards" data-again>New set</a></div>`;
+      return;
+    }
+    const c = FC.list[FC.i];
+    out.innerHTML = `<div class="mock-card fc">
+      <div class="mock-top"><span>Card ${FC.i + 1} of ${FC.list.length}</span><span class="qtopic">${esc(T[c.id].title)}</span></div>
+      <div class="mock-bar"><span style="width:${FC.i / FC.list.length * 100}%"></span></div>
+      <h2 class="mock-q">${esc(c.front)}</h2>
+      <div id="fcBack" class="prose" hidden>${c.back}</div>
+      <div class="row" id="fcFlip"><button type="button" class="btn btn-primary" data-fcflip>Flip</button></div>
+      <div class="selfgrade" id="fcGrade" hidden><button type="button" class="btn btn-primary" data-fc="1">I knew it</button><button type="button" class="btn btn-quiet" data-fc="0">Show again later</button></div></div>`;
+  }
   function cheat(t) {
     return `<div class="cheat">${t.cheatsheet.map(r => `<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div>`;
   }
@@ -283,7 +349,7 @@
     let pool = [];
     ids.forEach(id => (T[id].interview || []).forEach(q => { if (!lvl || q.level === lvl) pool.push({ q, id }); }));
     if (!pool.length) { $('#mockOut').insertAdjacentHTML('beforeend', '<p class="warnmsg">No questions match. Pick more topics or set level to Any.</p>'); return; }
-    MK = { list: shuffle(pool).slice(0, n), i: 0, marks: [] };
+    MK = { list: shuffle(pool).slice(0, n), i: 0, marks: [], secs: +$('#mkT').value, timer: null };
     mockRender();
   }
   function mockRender() {
@@ -294,6 +360,7 @@
       <div class="mock-top"><span>Question ${MK.i + 1} of ${MK.list.length}</span><span class="qtopic">${esc(T[id].title)}</span>${q.level ? `<span class="lvl lvl-${esc(q.level)}">${esc(q.level)}</span>` : ''}</div>
       <div class="mock-bar"><span style="width:${MK.i / MK.list.length * 100}%"></span></div>
       <h2 class="mock-q">${esc(q.q)}</h2>
+      ${MK.secs ? `<div class="mk-timer" id="mkTimer" aria-live="off">${fmtT(MK.secs)}</div>` : ''}
       <p class="muted small">Take 1–3 minutes. Structure: short answer first, then how, then a trade-off or an example from your work.</p>
       <div id="mkAns" hidden>${answerBody(q)}
         <div class="selfgrade"><b>How did you do?</b>
@@ -302,13 +369,26 @@
           <button type="button" class="btn btn-quiet" data-mk="0">Missed it</button></div></div>
       <div class="row" id="mkReveal"><button type="button" class="btn btn-primary" data-mkshow>Show answer</button><button type="button" class="btn btn-quiet" data-mk="skip">Skip</button></div>
     </div>`;
-    $('.mock-q', out).focus && out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearInterval(MK.timer);
+    if (MK.secs) {
+      let left = MK.secs;
+      MK.timer = setInterval(() => {
+        const el = $('#mkTimer'); if (!el) { clearInterval(MK.timer); return; }
+        left--; el.textContent = fmtT(Math.max(0, left));
+        if (left <= 30) el.classList.add('low');
+        if (left <= 0) { clearInterval(MK.timer); el.textContent = "Time's up: wrap up your answer and open it"; reveal(); }
+      }, 1000);
+    }
   }
+  const fmtT = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function reveal() { const a = $('#mkAns'), r = $('#mkReveal'); if (a) a.hidden = false; if (r) r.hidden = true; if (MK) clearInterval(MK.timer); }
   function mockEnd() {
     const got = MK.marks.reduce((a, m) => a + m.s, 0), max = MK.list.length * 2;
     const by = {};
     MK.marks.forEach(m => { by[m.id] = by[m.id] || { g: 0, n: 0 }; by[m.id].g += m.s; by[m.id].n += 2; });
     const weak = MK.marks.filter(m => m.s < 2);
+    clearInterval(MK.timer);
     $('#mockOut').innerHTML = `<div class="score big">${scoreCard(got, max, 'Mock interview')}</div>
       <section class="pb-sec"><h2>By topic</h2><div class="bytopic">${Object.keys(by).map(id => { const p = Math.round(by[id].g / by[id].n * 100); return `<a href="#/t/${id}" class="bt"><span>${esc(T[id].title)}</span><span class="bt-bar"><i style="width:${p}%"></i></span><b>${p}%</b></a>`; }).join('')}</div></section>
       ${weak.length ? `<section class="pb-sec"><h2>Review these</h2>${weak.map((m, k) => iq(m.q, k, m.id)).join('')}</section>` : ''}
@@ -324,13 +404,14 @@
     if (!views[v]) v = 'home';
     let html, active = v;
     if (v === 't') { html = views.t(arg, sub); active = arg; sub = sub || null; }
-    else if (v === 'glossary') { html = views.glossary(); sub = arg; }
+    else if (v === 'glossary' || v === 'cases') { html = views[v](); sub = arg; }
     else html = views[v]();
     main().innerHTML = html;
+    document.body.classList.toggle('page-cheats', v === 'cheats');
     $('#pbSide').innerHTML = sidebar(active);
     $('#pbSide').classList.remove('open');
     const tg = $('#pbToggle'); if (tg) tg.setAttribute('aria-expanded', 'false');
-    const t = v === 't' && T[arg] ? T[arg].title : ({ home: '', plan: 'Study plan', quiz: 'Knowledge check', mock: 'Mock interview', glossary: 'Glossary', cheats: 'Cheat sheets' })[v];
+    const t = v === 't' && T[arg] ? T[arg].title : ({ home: '', plan: 'Study plan', quiz: 'Knowledge check', mock: 'Mock interview', glossary: 'Glossary', cheats: 'Cheat sheets', cards: 'Flashcards', certs: 'Certifications', cases: 'Case studies' })[v];
     document.title = (t ? t + ' · ' : '') + R.title + ' — Ismail Shaikh';
     const target = sub && document.getElementById('s-' + sub);
     if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
@@ -346,6 +427,16 @@
     const el = e.target.closest('button, a');
     if (!el) return;
     if (el.id === 'pbReset') { done = {}; saveDone(); route(); return; }
+    if (el.id === 'pbExport') {
+      const blob = new Blob([JSON.stringify({ roadmap: R.id, saved: new Date().toISOString(), done }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = R.id + '-progress.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+    }
+    if (el.dataset.tutor) { copyText(tutorPrompt(T[el.dataset.tutor]), el); return; }
+    if (el.id === 'fcGo') { fcStart(); return; }
+    if (el.hasAttribute('data-fcflip')) { $('#fcBack').hidden = false; $('#fcFlip').hidden = true; $('#fcGrade').hidden = false; return; }
+    if (el.dataset.fc && FC) { const c = FC.list[FC.i]; if (el.dataset.fc === '1') FC.know++; else FC.again.push(c); FC.i++; fcRender(); return; }
+    if (el.id === 'fcAgain' && FC) { FC = { list: shuffle(FC.again), i: 0, know: 0, again: [] }; fcRender(); return; }
     if (el.hasAttribute('data-print')) { window.print(); return; }
     if (el.hasAttribute('data-allans')) {
       const all = $$('details.iq', main()), open = !all.every(d => d.open);
@@ -362,7 +453,7 @@
       $('#kqOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
     }
     if (el.id === 'mkGo') { mockStart(); return; }
-    if (el.hasAttribute('data-mkshow')) { $('#mkAns').hidden = false; $('#mkReveal').hidden = true; return; }
+    if (el.hasAttribute('data-mkshow')) { reveal(); return; }
     if (el.dataset.mk && MK) {
       const cur = MK.list[MK.i];
       if (el.dataset.mk !== 'skip') MK.marks.push({ s: +el.dataset.mk, id: cur.id, q: cur.q });
@@ -376,6 +467,33 @@
     }
     if (el.classList.contains('sb-res-a')) { $('#pbSearchRes').hidden = true; }
   });
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'pbImport' || !e.target.files[0]) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result);
+        if (o.roadmap !== R.id || typeof o.done !== 'object') throw new Error('wrong file');
+        done = {}; Object.keys(o.done).forEach(k => { if (T[k] && o.done[k]) done[k] = true; }); saveDone(); route();
+      } catch (err) { alertMsg('That file is not a progress export for this roadmap.'); }
+    };
+    r.readAsText(e.target.files[0]);
+  });
+  function alertMsg(m) { const p = document.createElement('p'); p.className = 'warnmsg'; p.textContent = m; main().prepend(p); }
+  function tutorPrompt(t) {
+    const fill = s => s.replace(/\{\{title\}\}/g, t.title).replace(/\{\{summary\}\}/g, t.summary || '')
+      .replace(/\{\{concepts\}\}/g, (t.concepts || []).map(c => c.term).join(', '))
+      .replace(/\{\{questions\}\}/g, (t.interview || []).map(q => '- ' + q.q).join('\n'));
+    return fill(R.tutorPrompt);
+  }
+  async function copyText(txt, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (_) {} ta.remove();
+    }
+    const old = btn.innerHTML; btn.textContent = ok ? 'Copied. Paste it into Claude or ChatGPT' : 'Copy failed'; setTimeout(() => { btn.innerHTML = old; }, 2200);
+  }
   document.addEventListener('input', e => {
     if (e.target.id === 'glQ') {
       const q = e.target.value.trim().toLowerCase();
