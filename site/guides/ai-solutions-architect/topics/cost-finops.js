@@ -84,7 +84,7 @@ print(monthly_cost(220_000, 4000, 400, 3, 15, cache_hit=0.35))  # with prefix ca
       expect: "Clear criteria and a TCO mindset." },
   ],
   refs: [
-    { title: "FinOps Foundation: FinOps for AI", url: "https://www.finops.org/wg/finops-for-ai-overview/", type: "guide" },
+    { title: "FinOps Foundation (see the FinOps for AI working group)", url: "https://www.finops.org/", type: "guide" },
     { title: "Anthropic pricing", url: "https://www.anthropic.com/pricing", type: "docs" },
     { title: "OpenAI pricing", url: "https://openai.com/api/pricing/", type: "docs" },
     { title: "Amazon Bedrock pricing", url: "https://aws.amazon.com/bedrock/pricing/", type: "docs" },

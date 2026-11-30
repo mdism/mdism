@@ -97,6 +97,6 @@ def test_policy_assistant_quality():
     { title: "Langfuse docs", url: "https://langfuse.com/docs", type: "docs" },
     { title: "OpenTelemetry semantic conventions for GenAI", url: "https://opentelemetry.io/docs/specs/semconv/gen-ai/", type: "docs" },
     { title: "Judging LLM-as-a-Judge (Zheng et al., 2023)", url: "https://arxiv.org/abs/2306.05685", type: "paper" },
-    { title: "DeepEval", url: "https://docs.confident-ai.com/", type: "docs" },
+    { title: "DeepEval (open-source LLM evaluation)", url: "https://github.com/confident-ai/deepeval", type: "tool" },
   ],
 });

@@ -3,7 +3,7 @@
 The living spec for every roadmap/playbook under `site/guides/`. Ismail adds points over time; each change
 gets a line in the **Change log** at the bottom. This file is kept outside `site/` so it is not published.
 
-Status keys: **Done** (built), **Planned** (agreed, not built), **Proposed** (waiting for Ismail's decision).
+Status keys: **Done** (built), **Planned** (agreed, not built), **Proposed** (waiting for Ismail's decision), **Gap** (known shortfall).
 
 ---
 
@@ -70,18 +70,36 @@ Topic files are `.js` (not `.json`) so the playbook also works when opened strai
 | P12 | Works on phones (no horizontal scroll, 16px gutters) | Done |
 | P13 | No tracking, no external scripts, no AI calls | Done |
 
-### 3.3 Proposed additions (waiting for Ismail)
+### 3.3 Extra features (approved by Ismail, 2026-11-30)
 
-| # | Idea | Status |
+These are now part of the standard for every roadmap built on the shared engine.
+
+| # | Feature | Status |
 |---|---|---|
-| X1 | Export / import progress as a file (move between devices) | Proposed |
-| X2 | Spaced-repetition flashcards from interview questions | Proposed |
-| X3 | "Copy as AI tutor prompt" button per topic (like the SAIF playbook) | Proposed |
-| X4 | Downloadable one-page PDF cheat sheet per roadmap | Proposed |
-| X5 | Timed mock interview mode (e.g. 3 min per answer) | Proposed |
-| X6 | Certification map per roadmap (AWS SA Associate, AZ-305, AI-102, CKA…) with exam guides | Proposed |
-| X7 | Real project case studies from Ismail's own work linked per topic | Proposed |
-| X8 | List the SAIF playbook on the Roadmaps page | Proposed (default: not listed) |
+| X1 | Export / import progress as a JSON file (sidebar buttons), to move between devices | Done |
+| X2 | Flashcards from concepts and interview questions (flip, next, shuffle; nothing saved) | Done |
+| X3 | "Copy AI tutor prompt" button per topic (`tutorPrompt` in roadmap.js) | Done |
+| X4 | Cheat-sheet page with "Save cheat sheet as PDF" (print styles, answers opened) | Done |
+| X5 | Timed mock interview (off / 2 / 3 / 5 min per answer) | Done |
+| X6 | Certification map per roadmap (`certs` in roadmap.js) | Done |
+| X7 | Case studies linked per topic (`cases` in roadmap.js, each with `topics: [...]`) | Done |
+| X8 | List the AI Governance & Audit playbook on the Roadmaps page | Done |
+
+### 3.4 Older playbook: AI Governance & Audit (`site/guides/ai-governance-audit/`)
+
+This playbook predates the shared engine and is a single 90-day file. It was renamed from `saif-playbook` and made generic (no personal name, employer or résumé details; "you" instead of "he"). Uppercase SAIF stays where it means Google's Secure AI Framework. The old `/guides/saif-playbook/` URL is not redirected, so the name stays out of the URL. Progress saved in the browser keeps working because the storage keys did not change.
+
+| Standard | State |
+|---|---|
+| T1 Why / T2 explanation / T5 key concepts / T9 references / T12 interview Q&A | Had it |
+| T12 main points and interviewer expectations behind "Show answer" | Added (extras.js) |
+| T8 knowledge check with scoring | Added: 24-question quiz, shuffled options, nothing saved |
+| P5 mock interview with self-scoring | Added |
+| P7 glossary | Added (214 terms from Key concepts) |
+| X4 cheat sheet | Added (15 rows) |
+| T4 diagrams | Added 2 on the plan view; not per day |
+| Site theme sync, canonical link, back link to Roadmaps | Added |
+| T3 analogy, T6 starter vs enterprise, per-day diagrams | Gap: would need per-day rewriting; next step is to port it to the shared engine |
 
 ## 4. Roadmaps menu and landing page
 
@@ -138,4 +156,5 @@ Open questions for Ismail:
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-30 | X1–X8 approved and built. SAIF playbook renamed to AI Governance & Audit, made generic, checked against the standard (section 3.4) and listed on Roadmaps. Reference links reviewed; vague or moved links replaced with stable pages. | Claude for Ismail |
 | 2026-11-30 | First version: spec from Ismail's request; AI Solutions Architect roadmap, Roadmaps menu and landing page. | Claude for Ismail |

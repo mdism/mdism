@@ -108,6 +108,7 @@
     { label: 'Blog', hint: 'Notes on AI agents & RAG', go: base + 'blog/' },
     { label: 'Roadmaps', hint: 'Learning roadmaps & playbooks', go: base + 'guides/' },
     { label: 'AI Solutions Architect roadmap', hint: 'Playbook, quizzes, mock interview', go: base + 'guides/ai-solutions-architect/' },
+    { label: 'AI Governance & Audit playbook', hint: '90-day plan, quizzes, mock interview', go: base + 'guides/ai-governance-audit/' },
     { label: 'GitHub', hint: 'github.com/mdism', go: 'https://github.com/mdism', ext: true },
     { label: 'LinkedIn', hint: 'linkedin.com/in/iamismail', go: 'https://www.linkedin.com/in/iamismail', ext: true },
     { label: 'Copy email', hint: 'hello@shaikhismail.com', run: copyEmail },

@@ -83,7 +83,7 @@ Owner: HR Digital; reviewed quarterly.` },
     { title: "ISO/IEC 42001 overview", url: "https://www.iso.org/standard/81230.html", type: "standard" },
     { title: "Microsoft Responsible AI Standard", url: "https://www.microsoft.com/en-us/ai/responsible-ai", type: "guide" },
     { title: "OECD AI Principles", url: "https://oecd.ai/en/ai-principles", type: "guide" },
-    { title: "India: Digital Personal Data Protection Act, 2023 (MeitY)", url: "https://www.meity.gov.in/data-protection-framework", type: "law" },
+    { title: "MeitY: Digital Personal Data Protection Act, 2023 and Rules", url: "https://www.meity.gov.in/", type: "law" },
     { title: "Model Cards for Model Reporting (Mitchell et al.)", url: "https://arxiv.org/abs/1810.03993", type: "paper" },
   ],
 });

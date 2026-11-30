@@ -68,9 +68,8 @@ PB.topic({
       expect: "Authentic motivation and fit with the role's scope." },
   ],
   refs: [
-    { title: "Amazon: STAR method and leadership principles", url: "https://www.amazon.jobs/en/landing_pages/in-person-interview", type: "guide" },
+    { title: "Amazon jobs: interview tips and leadership principles", url: "https://www.amazon.jobs/", type: "guide" },
     { title: "Tech Interview Handbook: behavioural interviews", url: "https://www.techinterviewhandbook.org/behavioral-interview/", type: "guide" },
-    { title: "Microsoft: interview tips", url: "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips", type: "guide" },
-    { title: "Staff Engineer (Will Larson): stories of senior technical roles", url: "https://staffeng.com/", type: "book" },
+        { title: "Staff Engineer (Will Larson): stories of senior technical roles", url: "https://staffeng.com/", type: "book" },
   ],
 });

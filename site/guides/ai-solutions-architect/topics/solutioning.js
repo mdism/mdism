@@ -82,7 +82,6 @@ Success criteria: extraction F1 >= 0.92, handler satisfaction >= 4/5.` },
   refs: [
     { title: "AWS: Generative AI use case explorer", url: "https://aws.amazon.com/ai/generative-ai/use-cases/", type: "guide" },
     { title: "Microsoft Cloud Adoption Framework: AI adoption", url: "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/ai/", type: "guide" },
-    { title: "Google: AI adoption framework", url: "https://cloud.google.com/resources/cloud-ai-adoption-framework-whitepaper", type: "guide" },
     { title: "Fundamentals of Software Architecture (Richards & Ford)", url: "https://www.oreilly.com/library/view/fundamentals-of-software/9781492043447/", type: "book" },
     { title: "The Software Architect Elevator (Gregor Hohpe)", url: "https://architectelevator.com/book/", type: "book" },
   ],
